@@ -32,7 +32,10 @@ const vault=(m&&m[2]&&dec(m[2]))||'Obsidian';
 const t=document.getElementById('t'),go=document.getElementById('go');
 if(!path){t.textContent='열 노트가 정해지지 않았습니다';document.getElementById('p').textContent='브리핑의 링크로 들어오면 그 노트가 열립니다.';go.remove()}
 else{
-  const u='obsidian://open?vault='+encodeURIComponent(vault)+'&file='+encodeURIComponent(path);
+  const q='open?vault='+encodeURIComponent(vault)+'&file='+encodeURIComponent(path);
+  const android=/Android/i.test(navigator.userAgent);
+  // 안드로이드 크롬·앱 내 브라우저는 intent:// 주소가 더 확실하게 옵시디언 앱을 엽니다.
+  const u=android?'intent://'+q+'#Intent;scheme=obsidian;package=md.obsidian;end':'obsidian://'+q;
   t.textContent=path.split('/').pop();
   go.href=u;
   location.href=u;
