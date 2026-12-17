@@ -30,10 +30,11 @@ const dec=h=>{
   for(let i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);
   try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return ''}
 };
-//           #모닝페이지, #일일회고 : 한글 이름으로 템플릿 명령을 실행한다(아래 표)
+//           #모닝페이지, #일일회고, #작업기록 : 한글 이름으로 템플릿 명령을 실행한다(아래 표)
 const named={
   '모닝페이지':'templater-obsidian:create-데이터베이스/X템플릿모음X/1. 모닝페이지 템플릿 (새 양식).md',
-  '일일회고':'templater-obsidian:create-데이터베이스/X템플릿모음X/2. 일일회고 템플릿 (새 양식).md'
+  '일일회고':'templater-obsidian:create-데이터베이스/X템플릿모음X/2. 일일회고 템플릿 (새 양식).md',
+  '작업기록':'templater-obsidian:create-데이터베이스/X템플릿모음X/6-2. 작업 기록 (새 양식).md'
 };
 const hex=s=>Array.from(new TextEncoder().encode(s),b=>b.toString(16).padStart(2,'0')).join('');
 let raw=location.hash.slice(1);
