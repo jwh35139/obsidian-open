@@ -9,16 +9,20 @@ main{max-width:520px;margin:0 auto;padding:48px 20px}
 h1{font-size:26px;line-height:1.2;margin:0 0 6px;overflow-wrap:anywhere}
 p{color:light-dark(#615c70,#a9a2bd);margin:0 0 24px;overflow-wrap:anywhere}
 a{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:light-dark(#6b3fd4,#9d7bff);color:#fff;font-weight:700;text-decoration:none}
+a.sub{margin-top:12px;background:transparent;color:light-dark(#6b3fd4,#b9a2ff);border:2px solid currentColor}
 </style></head><body>
 <main>
 <h1 id="t">옵시디언으로 이동 중</h1>
 <p id="p">자동으로 안 열리면 아래 버튼을 누르세요.</p>
 <a id="go" href="#">옵시디언 앱으로 열기</a>
+<a id="alt" class="sub" href="#" hidden>옵시디언만 열기</a>
 </main>
 <script>
 {
 // 주소 형식: #o<UTF-8 경로의 16진수>  (선택) #o...~<볼트이름 16진수>
 //           #v  (선택) #v~<볼트이름 16진수> : 노트를 정하지 않고 옵시디언만 연다(첫 화면 노트)
+//           #c<명령 ID의 16진수>  (선택) #c...~<볼트이름 16진수> : 옵시디언 명령을 실행한다
+//                                  (Advanced URI 플러그인 필요. 예: Templater 'Create …' 명령)
 // # 뒤는 서버로 전송되지 않습니다.
 const dec=h=>{
   if(!/^([0-9a-f]{2})+$/i.test(h))return '';
@@ -27,21 +31,27 @@ const dec=h=>{
   try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return ''}
 };
 const raw=location.hash.slice(1);
-const m=/^o([0-9a-f]*)(?:~([0-9a-f]*))?$/i.exec(raw);
-const mv=/^v(?:~([0-9a-f]*))?$/i.exec(raw);
-const path=m?dec(m[1]):'';
-const vault=(m&&m[2]&&dec(m[2]))||(mv&&mv[1]&&dec(mv[1]))||'Obsidian';
-const t=document.getElementById('t'),go=document.getElementById('go');
-if(!path&&!mv){t.textContent='열 노트가 정해지지 않았습니다';document.getElementById('p').textContent='브리핑의 링크로 들어오면 그 노트가 열립니다.';go.remove()}
-else{
-  const q='open?vault='+encodeURIComponent(vault)+(path?'&file='+encodeURIComponent(path):'');
-  const android=/Android/i.test(navigator.userAgent);
-  // 안드로이드 크롬·앱 내 브라우저는 intent:// 주소가 더 확실하게 옵시디언 앱을 엽니다.
-  const u=android?'intent://'+q+'#Intent;scheme=obsidian;package=md.obsidian;end':'obsidian://'+q;
-  t.textContent=path?path.split('/').pop():'옵시디언';
-  go.href=u;
-  location.href=u;
+const m=/^([ovc])([0-9a-f]*)(?:~([0-9a-f]*))?$/i.exec(raw);
+const kind=m?m[1].toLowerCase():'';
+const arg=m&&kind!=='v'?dec(m[2]):'';
+const vault=(m&&m[3]&&dec(m[3]))||'Obsidian';
+const t=document.getElementById('t'),go=document.getElementById('go'),alt=document.getElementById('alt');
+// 안드로이드 크롬·앱 내 브라우저는 intent:// 주소가 더 확실하게 옵시디언 앱을 엽니다.
+const android=/Android/i.test(navigator.userAgent);
+const link=q=>android?'intent://'+q+'#Intent;scheme=obsidian;package=md.obsidian;end':'obsidian://'+q;
+const V='vault='+encodeURIComponent(vault);
+let u='';
+if(kind==='o'&&arg){u=link('open?'+V+'&file='+encodeURIComponent(arg));t.textContent=arg.split('/').pop()}
+else if(kind==='v'&&!m[2]){u=link('open?'+V);t.textContent='옵시디언'}
+else if(kind==='c'&&arg){
+  u=link('adv-uri?'+V+'&commandid='+encodeURIComponent(arg));
+  const name=arg.replace(/^.*[\/:]/,'').replace(/\.md$/,'').replace(/^create-/,'').replace(/^[\d-]+\.\s*/,'').replace(/\s*\(.*\)$/,'');
+  t.textContent=name||'옵시디언';
+  document.getElementById('p').textContent='자동으로 안 열리면 아래 버튼을 누르세요. 옵시디언에 Advanced URI 플러그인이 있어야 바로 만들어져요.';
+  alt.href=link('open?'+V);alt.hidden=false;
 }
+if(!u){t.textContent='열 노트가 정해지지 않았습니다';document.getElementById('p').textContent='브리핑의 링크로 들어오면 그 노트가 열립니다.';go.remove()}
+else{go.href=u;location.href=u}
 }
 </script>
 </body></html>
