@@ -18,6 +18,7 @@ a{display:flex;align-items:center;justify-content:center;min-height:56px;border-
 <script>
 {
 // 주소 형식: #o<UTF-8 경로의 16진수>  (선택) #o...~<볼트이름 16진수>
+//           #v  (선택) #v~<볼트이름 16진수> : 노트를 정하지 않고 옵시디언만 연다(첫 화면 노트)
 // # 뒤는 서버로 전송되지 않습니다.
 const dec=h=>{
   if(!/^([0-9a-f]{2})+$/i.test(h))return '';
@@ -27,16 +28,17 @@ const dec=h=>{
 };
 const raw=location.hash.slice(1);
 const m=/^o([0-9a-f]*)(?:~([0-9a-f]*))?$/i.exec(raw);
+const mv=/^v(?:~([0-9a-f]*))?$/i.exec(raw);
 const path=m?dec(m[1]):'';
-const vault=(m&&m[2]&&dec(m[2]))||'Obsidian';
+const vault=(m&&m[2]&&dec(m[2]))||(mv&&mv[1]&&dec(mv[1]))||'Obsidian';
 const t=document.getElementById('t'),go=document.getElementById('go');
-if(!path){t.textContent='열 노트가 정해지지 않았습니다';document.getElementById('p').textContent='브리핑의 링크로 들어오면 그 노트가 열립니다.';go.remove()}
+if(!path&&!mv){t.textContent='열 노트가 정해지지 않았습니다';document.getElementById('p').textContent='브리핑의 링크로 들어오면 그 노트가 열립니다.';go.remove()}
 else{
-  const q='open?vault='+encodeURIComponent(vault)+'&file='+encodeURIComponent(path);
+  const q='open?vault='+encodeURIComponent(vault)+(path?'&file='+encodeURIComponent(path):'');
   const android=/Android/i.test(navigator.userAgent);
   // 안드로이드 크롬·앱 내 브라우저는 intent:// 주소가 더 확실하게 옵시디언 앱을 엽니다.
   const u=android?'intent://'+q+'#Intent;scheme=obsidian;package=md.obsidian;end':'obsidian://'+q;
-  t.textContent=path.split('/').pop();
+  t.textContent=path?path.split('/').pop():'옵시디언';
   go.href=u;
   location.href=u;
 }
