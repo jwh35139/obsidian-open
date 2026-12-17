@@ -39,6 +39,8 @@ const named={
 const hex=s=>Array.from(new TextEncoder().encode(s),b=>b.toString(16).padStart(2,'0')).join('');
 let raw=location.hash.slice(1);
 try{raw=decodeURIComponent(raw)}catch(e){}
+raw=raw.normalize('NFC').replace(/^[#\s]+|[\s)\].,]+$/g,'');
+const got=raw;
 if(named[raw])raw='c'+hex(named[raw]);
 const m=/^([ovc])([0-9a-f]*)(?:~([0-9a-f]*))?$/i.exec(raw);
 const kind=m?m[1].toLowerCase():'';
@@ -59,7 +61,7 @@ else if(kind==='c'&&arg){
   document.getElementById('p').textContent='옵시디언이 열리고 오늘 노트가 만들어져요. 옵시디언만 열리고 노트가 안 생기면, 휴대폰 옵시디언에 Advanced URI 플러그인이 설치·켜져 있는지 확인해 주세요.';
   alt.href=link('open?'+V);alt.hidden=false;
 }
-if(!u){t.textContent='열 노트가 정해지지 않았습니다';document.getElementById('p').textContent='브리핑의 링크로 들어오면 그 노트가 열립니다.';go.remove()}
+if(!u){t.textContent='열 노트가 정해지지 않았습니다';document.getElementById('p').textContent='브리핑의 링크로 들어오면 그 노트가 열립니다.'+(got?' (받은 주소 끝: #'+got.slice(0,40)+' · 화면을 아래로 당겨 새로고침해 보세요)':' (주소 끝의 #이 비어 있어요)');go.remove()}
 else{go.href=u;location.href=u}
 }
 </script>
